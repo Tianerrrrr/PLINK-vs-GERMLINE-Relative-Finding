@@ -1,0 +1,249 @@
+# Comparative Evaluation of Relative Finding Methods: PLINK vs. GERMLINE
+
+**Team project** for UCSD CSE 284 (Personal Genomics), by Jessica Cheng, Boshuai Zhang and Yuting Zhou. The original team repository is [Auroruaaa/relative_finding](https://github.com/Auroruaaa/relative_finding).
+
+**My contributions (Yuting Zhou):**
+- Proposed the project topic
+- Found the dataset (1000 Genomes Phase 3) and selected the subset of individuals with known relatedness
+- Data preprocessing and quality control, including handling missing genotypes that GERMLINE could not read
+- Wrote this README and the reproducible setup guide
+- Presented the project and tool overview in the final presentation
+
+*The team wrote the code together in in-person sessions on a shared university server, so most commits in the original repository were pushed from one account.*
+
+### Key results
+
+| Tool | Chromosomes | Time (s) | Memory (MB) |
+| --- | --- | --- | --- |
+| PLINK | 22 | 0.03 | ~10.70 |
+| GERMLINE | 22 | ~0.00 | ~3.83 |
+| PLINK | 1–5 | 0.17 | ~84.08 |
+| GERMLINE | 1–5 | 1.93 | ~71.52 |
+
+Classifying relatives from PLINK's Z1 + Z2: **first-order F1 92%** (precision 92%, recall 92%) and **second-order F1 82%** (precision 88%, recall 78%). GERMLINE's IBD-based estimates were systematically small, which made the same classification harder.
+
+---
+
+## Project Overview
+
+This project analyzes genetic relatedness using data from the **1000 Genomes Project (Phase 3)**.  
+The goal is to compare two commonly used tools for detecting identity-by-descent (IBD):
+
+- **PLINK (v1.9)**
+- **GERMLINE (v1.5)**
+
+PLINK estimates relatedness using probabilistic IBD statistics (Z0, Z1, Z2, PI_HAT), while GERMLINE directly detects shared haplotype segments between individuals. The project compares their outputs and examines how well they identify different degrees of relatedness.
+
+---
+
+## Installation
+
+This project requires several external tools for processing genotype data and detecting IBD segments.
+
+### Installing PLINK
+
+We use **PLINK v1.9** for relatedness estimation.
+
+PLINK can be downloaded from the official website:
+
+https://www.cog-genomics.org/plink/
+
+Follow the instructions on the website to download the appropriate binary for your operating system and add it to your system PATH.
+
+Once installed, you should be able to run:
+```
+plink --help
+```
+to confirm that PLINK is installed correctly.
+
+
+---
+
+## Installing GERMLINE
+
+We use the **GERMLINE implementation from the Gusev Lab GitHub repository**:
+
+https://github.com/gusevlab/germline
+
+Clone the repository:
+```
+git clone https://github.com/gusevlab/germline.git
+
+cd germline
+```
+
+Then compile the program:
+```
+make
+```
+
+
+After running `make`, the GERMLINE executable will be created and can be used in the analysis pipeline.
+
+---
+
+## Example
+
+An example is provided in the `example/` folder using **chromosome 22**.
+
+If the environment is set up correctly, running this example should be sufficient to verify that the pipeline works.
+
+To reproduce the example:
+1. Open `example_chr22.ipynb` in the `example/` folder.
+2. Run the notebook cell by cell to execute the pipeline on chromosome 22.
+3. Use `plot_chr22.ipynb` to generate the visualization of the results.
+
+This example demonstrates the basic workflow of our analysis pipeline on a small dataset.
+
+
+## Dataset
+
+We use genotype data from the **1000 Genomes Project Phase 3 release** (2504 samples):
+
+https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/
+
+Because the full dataset is large, we extracted a **small subset of samples with known relatedness** to make the analysis computationally feasible.
+
+The data are phased, which allows GERMLINE to detect IBD segments.
+
+---
+
+## Project Structure
+Example structure of the repository:
+
+```
+relative_finding/
+│
+├── data/                # input data
+│
+├── example/             # small example to run the pipeline
+│   ├── example_chr22.ipynb
+│   └── plot_chr22.ipynb
+│
+├── src/                 # core scripts / functions
+│
+├── output/              # results 
+│
+├── main.ipynb
+├── plot.ipynb
+├── command.ipynb
+│
+├── README.md
+└── .gitignore
+```
+
+---
+
+## Analysis Scripts
+
+The main analysis is performed in:
+
+main.ipynb
+
+The notebook performs the following steps:
+
+1. **Preprocessing**
+   - extract a subset of samples from the 1000 Genomes VCF dataset
+   - prepare genotype data for downstream analysis
+
+2. **Quality Control (QC)**
+   - apply standard QC filters to remove low-quality variants and samples
+   - ensure reliable genotype data before relatedness analysis
+
+3. **LD Pruning**
+   - prune correlated SNPs to reduce linkage disequilibrium
+   - retain approximately independent variants for relatedness estimation
+
+4. **PLINK relatedness estimation**
+
+PLINK is used to compute relatedness statistics such as **Z0, Z1, Z2, and PI_HAT**.
+
+5. **GERMLINE segment detection**
+
+GERMLINE detects **IBD segments between phased haplotypes**.
+
+6. **Comparison of outputs**
+
+The outputs from both tools are compared using summary metrics such as shared IBD and inferred relatedness.
+
+---
+
+## Running the Analysis
+
+### Requirements
+
+Install the following tools:
+
+```
+PLINK v1.9
+GERMLINE v1.5
+Python 3.x
+```
+
+### Running the notebook
+
+Open the notebook:
+
+```
+jupyter notebook main.ipynb
+```
+
+
+Run all cells to reproduce the analysis.
+
+Note that the notebook calls several external tools using shell commands (prefixed with `!`).  
+These commands require the following software to be installed and accessible from the command line:
+
+- PLINK v1.9
+- GERMLINE v1.5
+
+The notebook uses commands such as:
+```
+!plink --vcf input.vcf --genome --out plink_output
+!germline -input input.hap -output germline_output
+```
+
+These commands are executed directly inside the notebook to perform relatedness estimation and IBD segment detection.
+
+---
+
+## Results So Far
+
+So far we have:
+
+- successfully extracted a subset of samples from the 1000 Genomes dataset
+- computed relatedness statistics using **PLINK**
+- detected shared IBD segments using **GERMLINE**
+
+Preliminary observations:
+
+- PLINK quickly identifies related individuals using **PI_HAT values**
+- GERMLINE provides **segment-level IBD information**, which can be used to compute total shared genomic length
+- parent–child and sibling relationships have similar PI_HAT values and are classified as first-order relationship; and it is distinguished with second-order relationship using **Z1/Z2 statistics or segment patterns**
+
+## Visualization of Results
+
+Several notebooks are used to visualize and analyze the results:
+
+- `plot.ipynb` – visualization of results for **chromosomes 1–5**
+- `plot_chr22.ipynb` – visualization of results for **chromosome 22**
+
+These notebooks generate plots including:
+
+- **Z0–Z1 scatter plots** from PLINK outputs to visualize relatedness patterns
+- **PI_HAT distribution plots** showing the distribution of estimated relatedness
+- **IBD segment length distributions** from GERMLINE outputs
+- **colored relationship plots** using known relatedness labels
+- **time and space efficiency comparisons** between PLINK and GERMLINE
+
+These visualizations help compare how the two methods detect related individuals and characterize shared genomic segments.
+
+## Future Work
+
+Further improvements and experiments may include:
+- **GERMLINE parameter tuning** Investigate the effect of GERMLINE parameters such as the minimum match length (`-min_m`) on IBD segment detection.
+- **Segment length metrics** Currently GERMLINE outputs segment length primarily in **Mb**. Future work may explore preserving or converting segment lengths into **centimorgans (cM)** for better biological interpretation.
+- **Scaling to additional chromosomes** The current experiments focus on **chromosomes 1–5**. Future analysis could include more chromosomes to evaluate scalability and robustness.
+- **Relationship classification task** Use PLINK and GERMLINE outputs (e.g., PI_HAT, Z1+Z2, total IBD length) to build a simple classifier that predicts the degree of relatedness between individuals, and compare the classification performance of the two methods.
+- **Population-level analysis** Extend the analysis to different population groups in the 1000 Genomes dataset and evaluate whether classification accuracy varies across populations.
+- **Classification Task** Use relatedness statistics from PLINK and GERMLINE as features to classify the degree of relatedness between individuals.
