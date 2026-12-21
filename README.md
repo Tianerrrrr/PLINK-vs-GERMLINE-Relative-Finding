@@ -9,7 +9,7 @@
 - Wrote this README and the reproducible setup guide
 - Presented the project and tool overview in the final presentation
 
-*The team wrote the code together in in-person sessions on a shared university server, so most commits in the original repository were pushed from one account.*
+*The team wrote the code together in a weekly in-person workshop. The university server was too slow for several people to use at once, so we all worked through one teammate's account, and most commits in the original repository were pushed from that account.*
 
 ### Key results
 
