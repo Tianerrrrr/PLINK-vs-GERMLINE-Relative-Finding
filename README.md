@@ -225,7 +225,7 @@ Preliminary observations:
 
 Several notebooks are used to visualize and analyze the results:
 
-- `plot_5.ipynb` – visualization of results for **chromosomes 1–5**
+- `plot.ipynb` (originally `plot_5.ipynb`) – visualization of results for **chromosomes 1–5**
 - `plot_chr22.ipynb` – visualization of results for **chromosome 22**
 
 These notebooks generate plots including:
