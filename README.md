@@ -20,7 +20,7 @@
 | PLINK | 1–5 | 0.17 | ~84.08 |
 | GERMLINE | 1–5 | 1.93 | ~71.52 |
 
-Classifying relatives from PLINK's Z1 + Z2: **first-order F1 92%** (precision 92%, recall 92%) and **second-order F1 89%** (precision 89%, recall 89%), measured on the 34 known related pairs. GERMLINE's IBD-based estimates were systematically small, which made the same classification harder.
+Classifying relatives from PLINK's Z1 + Z2: **first-order F1 92%** (precision 92%, recall 92%) and **second-order F1 82%** (precision 88%, recall 78%), as in our final report, measured on the 34 known related pairs. These numbers use a second-order cutoff of 0.45; the saved notebook uses 0.4, which changes one pair. GERMLINE's IBD-based estimates were systematically small, which made the same classification harder.
 
 ---
 
