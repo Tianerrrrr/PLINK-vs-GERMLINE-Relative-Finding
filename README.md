@@ -3,9 +3,9 @@
 **Team project** for UCSD CSE 284 (Personal Genomics), by Jessica Cheng, Boshuai Zhang and Yuting Zhou. The original team repository is [Auroruaaa/relative_finding](https://github.com/Auroruaaa/relative_finding).
 
 **My contributions (Yuting Zhou):**
-- Proposed the project topic
-- Found the dataset (1000 Genomes Phase 3) and selected the subset of individuals with known relatedness
-- Data preprocessing and quality control, including handling missing genotypes that GERMLINE could not read
+- Led topic selection
+- Led dataset curation: found the dataset (1000 Genomes Phase 3) and selected the subset of individuals with known relatedness
+- Led data preprocessing and quality control, including handling missing genotypes that GERMLINE could not read
 - Wrote this README and the reproducible setup guide
 - Presented the project and tool overview in the final presentation
 
